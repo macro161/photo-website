@@ -16,7 +16,7 @@
  * else follows, newest photo first, so a freshly added folder surfaces at the
  * top without touching the config.
  */
-export function buildCatalogs(photos, { order = [], covers = {}, dateFor = () => null } = {}) {
+export function buildCatalogs(photos, { order = [], covers = {}, dateFor = () => null, hikeFor = () => null } = {}) {
   const groups = new Map()
 
   for (const photo of photos) {
@@ -50,6 +50,7 @@ export function buildCatalogs(photos, { order = [], covers = {}, dateFor = () =>
         label: photoLabel(items.length),
         newest: newestOf(items),
         date: dateFor(items[0].catalogSlug, items[0].albumSlug),
+        hike: hikeFor(items[0].catalogSlug, items[0].albumSlug),
       }
     })
 
@@ -77,7 +78,7 @@ export function buildCatalogs(photos, { order = [], covers = {}, dateFor = () =>
  * Counts, covers and ordering are all there; `items` stay empty until the catalog's photos are loaded
  * and passed through withPhotos().
  */
-export function buildCatalogsFromIndex(index, { order = [], dateFor = () => null } = {}) {
+export function buildCatalogsFromIndex(index, { order = [], dateFor = () => null, hikeFor = () => null } = {}) {
   const catalogs = index.map((c) => {
     const albums = c.albums.map((a) => ({
       name: a.name,
@@ -88,6 +89,7 @@ export function buildCatalogsFromIndex(index, { order = [], dateFor = () => null
       label: photoLabel(a.count),
       newest: a.newest,
       date: dateFor(c.slug, a.slug),
+      hike: hikeFor(c.slug, a.slug),
     }))
     sortByOrder(albums, order)
     return {

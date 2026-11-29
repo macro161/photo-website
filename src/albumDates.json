@@ -212,23 +212,14 @@
     "end": "2026-06-14",
     "approx": true,
     "source": "alltrails:23,21",
-    "hike": [
-      {
-        "n": 23,
-        "title": "Paccot-Dessus - Dent de Lys - Paccot-Dessous",
-        "km": 12.7,
-        "gain": 885,
-        "minutes": 312
-      },
-      {
-        "n": 21,
-        "title": "Les Avants - Col de Jaman Pass - Dent de Jaman - Le Paccot",
-        "km": 14.6,
-        "gain": 929,
-        "minutes": 377
-      }
-    ],
-    "note": "Roll 04888 frames = Paccot-Dessus - Dent de Lys (30 May); roll 04886 frames (6) likely the end of the 14 Jun Dent de Jaman - Le Paccot hike. hikeAlbums.json only had #23."
+    "hike": {
+      "n": 23,
+      "title": "Paccot-Dessus - Dent de Lys - Paccot-Dessous",
+      "km": 12.7,
+      "gain": 885,
+      "minutes": 312
+    },
+    "note": "Roll 04888 frames = Paccot-Dessus - Dent de Lys (30 May); roll 04886 frames (6) likely the end of the 14 Jun Dent de Jaman - Le Paccot hike. hikeAlbums.json only had #23. Hike stats count only #23: #21 is the Dent du Jaman Summer album's own hike."
   },
   "swiss/mauvoisin": {
     "start": "2026-07-19",

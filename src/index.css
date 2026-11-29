@@ -925,6 +925,24 @@ main {
   border-color: var(--fg);
 }
 
+.sort-panel {
+  align-items: flex-start;
+  gap: 0.9rem 2rem;
+}
+
+.sort-group {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.sort-label {
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .df-status,
 .df-empty {
   flex-basis: 100%;

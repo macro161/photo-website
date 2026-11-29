@@ -16,7 +16,8 @@ const HikeRoute = lazy(() => import('./route/HikeRoute.jsx'))
 import albumLinks from './albumLinks.json'
 import DateFilter from './components/DateFilter.jsx'
 import { openPhoto, closePhoto } from './viewTransition.js'
-import { dateFor, inRange, formatRange, formatHike, yearsFor, sortByDate } from './dates.js'
+import { dateFor, inRange, formatRange, yearsFor, sortByDate } from './dates.js'
+import { hikeFor, formatHike, hikeMetricsFor, effectiveSort, sortEntries, isHikeSort } from './hikes.js'
 
 /**
  * Routing lives in the URL hash so catalogs are linkable and the browser's
@@ -190,9 +191,9 @@ function RollLine({ info }) {
   return text ? <p className="roll-line">{text}</p> : null
 }
 
-function DateLine({ entry }) {
+function DateLine({ entry, hikeStats }) {
   if (!entry) return null
-  const hike = formatHike(entry)
+  const hike = formatHike(hikeStats)
   return (
     <p className="date-line">
       <span>{formatRange(entry)}</span>
@@ -229,16 +230,26 @@ export default function App() {
       return 'newest'
     }
   })
-  const toggleSort = useCallback(() => {
-    setSortDir((d) => {
-      const next = d === 'oldest' ? 'newest' : 'oldest'
-      try {
-        window.localStorage.setItem('sortDir', next)
-      } catch {
-        /* storage unavailable: the choice just won't persist */
-      }
-      return next
-    })
+  // A hike sort (longest, most climbing, highest peak... first) chosen on a catalog of hikes. Pages without hikes keep the date order.
+  const [hikeSort, setHikeSort] = useState(() => {
+    try {
+      const v = window.localStorage.getItem('hikeSort')
+      return isHikeSort(v) ? v : ''
+    } catch {
+      return ''
+    }
+  })
+  // 'newest' / 'oldest' set the date order and drop any hike sort; a hike sort keeps the date order for the other pages.
+  const chooseSort = useCallback((next) => {
+    const hike = isHikeSort(next) ? next : ''
+    setHikeSort(hike)
+    if (!hike) setSortDir(next)
+    try {
+      window.localStorage.setItem('hikeSort', hike)
+      if (!hike) window.localStorage.setItem('sortDir', next)
+    } catch {
+      /* storage unavailable: the choice just won't persist */
+    }
   }, [])
   const changeRange = useCallback((next) => {
     setRange(next)
@@ -255,6 +266,7 @@ export default function App() {
       buildCatalogsFromIndex(catalogIndex, {
         order: config.gallery?.catalogOrder,
         dateFor,
+        hikeFor,
       }),
     []
   )
@@ -287,7 +299,9 @@ export default function App() {
   const ready = !needsPhotos || catalogPhotos !== null
   const album = catalog?.albums.find((a) => a.slug === route.album) || null
   // Undated albums are hidden while a filter is active (and the filter says so).
-  const shownAlbums = catalog ? sortByDate(catalog.albums.filter((a) => matches(a.date)), sortDir) : []
+  const hikeMetrics = useMemo(() => (catalogLite ? hikeMetricsFor(catalogLite.albums) : []), [catalogLite])
+  const albumSort = effectiveSort(hikeSort, sortDir, hikeMetrics)
+  const shownAlbums = catalog ? sortEntries(catalog.albums.filter((a) => matches(a.date)), albumSort) : []
   const mapOn = catalog?.slug === 'swiss' && swissMode === 'map'
   const hiddenUndatedAlbums = catalog ? catalog.albums.filter((a) => !a.date).length : 0
   const showLoose = !catalog || catalog.albums.length === 0 || matches(catalog.date)
@@ -480,7 +494,7 @@ export default function App() {
                 {album.name}
                 <span className="section-count">{album.count}</span>
               </h2>
-              <DateLine entry={album.date} />
+              <DateLine entry={album.date} hikeStats={album.hike} />
               <RollLine info={rollInfo(catalog.slug, album.slug)} />
               {hikeAlbums[`${catalog.slug}/${album.slug}`] && (
                 <div className="hike-bar">
@@ -541,8 +555,9 @@ export default function App() {
                   shown={shownAlbums.length}
                   total={catalog.albums.length}
                   hiddenUndated={hiddenUndatedAlbums}
-                  sort={sortDir}
-                  onSort={toggleSort}
+                  sort={albumSort}
+                  onSort={chooseSort}
+                  hikeMetrics={hikeMetrics}
                 />
               )}
               {/* Only label the groups when both are present; a catalog
@@ -554,6 +569,7 @@ export default function App() {
                   )}
                   <CatalogIndex
                     catalogs={shownAlbums}
+                    showPeak={albumSort.startsWith('top-')}
                     onOpen={(slug) => go(`/c/${catalog.slug}/${slug}`)}
                   />
                 </>
@@ -591,7 +607,7 @@ export default function App() {
                 total={catalogs.length}
                 hiddenUndated={catalogs.filter((c) => !c.date).length}
                 sort={sortDir}
-                onSort={toggleSort}
+                onSort={chooseSort}
               />
               {visibleCatalogs.length > 0 ? (
                 <CatalogIndex catalogs={visibleCatalogs} onOpen={(slug) => go(`/c/${slug}`)} />

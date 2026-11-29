@@ -8,9 +8,10 @@
 import { useState, useEffect, useRef } from 'react'
 import Picture from './Picture.jsx'
 import { firstScreenLoaded, whenGateOpen } from '../loadGate.js'
-import { formatRange, formatHike } from '../dates.js'
+import { formatRange } from '../dates.js'
+import { formatHike } from '../hikes.js'
 
-function CatalogCard({ catalog, onOpen, priority }) {
+function CatalogCard({ catalog, onOpen, priority, showPeak }) {
   const [loaded, setLoaded] = useState(false)
   // The first card (the LCP image) starts revealed so it isn't held back by the fade-in; the others load after it (see loadGate.js).
   const [revealed, setRevealed] = useState(!!priority)
@@ -92,8 +93,8 @@ function CatalogCard({ catalog, onOpen, priority }) {
       {catalog.date && (
         <span className="catalog-sub">
           <span className="catalog-date">{formatRange(catalog.date)}</span>
-          {formatHike(catalog.date) && (
-            <span className="catalog-hike">{formatHike(catalog.date)}</span>
+          {formatHike(catalog.hike, showPeak) && (
+            <span className="catalog-hike">{formatHike(catalog.hike, showPeak)}</span>
           )}
         </span>
       )}
@@ -101,11 +102,12 @@ function CatalogCard({ catalog, onOpen, priority }) {
   )
 }
 
-export default function CatalogIndex({ catalogs, onOpen }) {
+/** showPeak: add each hike's peak to its card (while the cards are sorted by it). */
+export default function CatalogIndex({ catalogs, onOpen, showPeak = false }) {
   return (
     <div className="catalog-grid">
       {catalogs.map((catalog, i) => (
-        <CatalogCard key={catalog.slug} catalog={catalog} onOpen={onOpen} priority={i === 0} />
+        <CatalogCard key={catalog.slug} catalog={catalog} onOpen={onOpen} priority={i === 0} showPeak={showPeak} />
       ))}
     </div>
   )

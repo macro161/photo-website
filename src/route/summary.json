@@ -1,0 +1,82 @@
+{
+ "swiss/bisse-de-lentine": {
+  "km": 9.9,
+  "gain": 364,
+  "top": 811
+ },
+ "swiss/burgenstock": {
+  "km": 13.9,
+  "gain": 1107,
+  "top": 1096
+ },
+ "swiss/cabane-de-valsorey": {
+  "km": 15.7,
+  "gain": 1490,
+  "top": 2955
+ },
+ "swiss/le-chasseron": {
+  "km": 10.8,
+  "gain": 1017,
+  "top": 1576
+ },
+ "swiss/dent-du-jaman-summer": {
+  "km": 14.7,
+  "gain": 1052,
+  "top": 1764
+ },
+ "swiss/dent-du-jaman-winter-failed": {
+  "km": 6,
+  "gain": 589,
+  "top": 1649
+ },
+ "swiss/la-montagnette": {
+  "km": 4.6,
+  "gain": 443,
+  "top": 1950
+ },
+ "swiss/col-de-mollendruz": {
+  "km": 9.4,
+  "gain": 122,
+  "top": 1278
+ },
+ "swiss/le-grammot": {
+  "km": 13.7,
+  "gain": 1274,
+  "top": 2154
+ },
+ "swiss/les-paccots": {
+  "km": 11.9,
+  "gain": 943,
+  "top": 1854
+ },
+ "swiss/mauvoisin": {
+  "km": 11.7,
+  "gain": 1235,
+  "top": 2880
+ },
+ "swiss/mont-pelerin": {
+  "km": 5.5,
+  "gain": 288,
+  "top": 1076
+ },
+ "swiss/pointe-de-bellevue": {
+  "km": 5.5,
+  "gain": 424,
+  "top": 2036
+ },
+ "swiss/tour-du-mayan-spring-failed": {
+  "km": 10.9,
+  "gain": 803,
+  "top": 1846
+ },
+ "swiss/tour-du-mayan-tour-d-ai": {
+  "km": 18.5,
+  "gain": 1424,
+  "top": 2262
+ },
+ "swiss/barrhorn": {
+  "km": 17.7,
+  "gain": 1788,
+  "top": 3557
+ }
+}

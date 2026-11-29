@@ -21,8 +21,11 @@ function avifSrcSet(base, [file, v, w]) {
   return use.map((x) => `${base}/generated/${x}/${path}.avif${v ? `?v=${v}` : ''} ${x}w`).join(', ')
 }
 
-/** Which links to add for `hash` ("#/c/london-2026"): { images: [{srcset, sizes}], modules: [href] }. Pure, for testing. */
-export function hintsFor(table, hash, viewportWidth, sortDir) {
+/**
+ * Which links to add for `hash` ("#/c/london-2026"): { images: [{srcset, sizes}], modules: [href] }. Pure, for testing.
+ * sortDir is the stored date order; hikeSort the stored hike sort, which wins on catalogs that offer it (as in App.jsx).
+ */
+export function hintsFor(table, hash, viewportWidth, sortDir, hikeSort) {
   const out = { images: [], modules: [] }
   const filtered = hash.includes('?')
   const parts = hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean)
@@ -33,7 +36,7 @@ export function hintsFor(table, hash, viewportWidth, sortDir) {
   if (r.m) out.modules.push(r.m)
   if (filtered || lightbox) return out
   if (r.k === 'c') {
-    const p = r[sortDir === 'oldest' ? 'o' : 'n']
+    const p = r.h && hikeSort && hikeSort in r.h ? r.h[hikeSort] : r[sortDir === 'oldest' ? 'o' : 'n']
     if (p && p[2].length) out.images.push({ srcset: avifSrcSet(table.base, p), sizes: CARD_SIZES })
   } else if (r.k === 'g') {
     const { boxes, critical } = layoutBoxes(r.r.map((x) => x / 10000), galleryWidth(viewportWidth), r.gs || 1, viewportWidth)
@@ -46,12 +49,14 @@ export function hintsFor(table, hash, viewportWidth, sortDir) {
 export function run(table) {
   try {
     let sortDir = 'newest'
+    let hikeSort = ''
     try {
       sortDir = localStorage.getItem('sortDir') === 'oldest' ? 'oldest' : 'newest'
+      hikeSort = localStorage.getItem('hikeSort') || ''
     } catch (e) {
       /* storage blocked: default order */
     }
-    const h = hintsFor(table, location.hash, document.documentElement.clientWidth, sortDir)
+    const h = hintsFor(table, location.hash, document.documentElement.clientWidth, sortDir, hikeSort)
     const add = (attrs) => {
       const l = document.createElement('link')
       for (const k in attrs) l.setAttribute(k, attrs[k])

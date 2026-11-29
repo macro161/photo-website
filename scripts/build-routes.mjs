@@ -5,7 +5,8 @@
  *   node scripts/build-routes.mjs <slug>...  just these (rebuilds them)
  *   node scripts/build-routes.mjs --detail-only [<slug>...]  redo track stats, names and labels from gpx/ (e.g. after scripts/clean-gpx.mjs), keep the baked terrain,
  *                                            and warn when a track no longer fits inside its baked terrain
- * Writes src/route/<slug>/{detail.json,terrain.json} and public/route/<slug>/{dem.bin,buildings.bin}.
+ * Writes src/route/<slug>/{detail.json,terrain.json} and public/route/<slug>/{dem.bin,buildings.bin}, then refreshes
+ * src/route/summary.json (every album's length, climb and highest point, for the catalog page's sort menu and cards).
  */
 import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -108,3 +109,18 @@ for (const [key, ns] of Object.entries(albums)) {
   writeFileSync(`${dir}/detail.json`, JSON.stringify(detail))
   console.log(T.map((t) => `${t.label}: ${t.stats.km} km`).join(' | '), '|', labels.map((l) => l.text).join(', '))
 }
+
+// Every hike album's totals in one small file the main bundle can import (the detail files load only on their album's page).
+const summary = {}
+for (const key of Object.keys(albums)) {
+  const f = `src/route/${key.split('/')[1]}/detail.json`
+  if (!existsSync(f)) continue
+  const T = JSON.parse(readFileSync(f, 'utf8')).tracks
+  summary[key] = {
+    km: Math.round(T.reduce((s, t) => s + t.stats.km, 0) * 10) / 10,
+    gain: T.reduce((s, t) => s + t.stats.gain, 0),
+    top: Math.max(...T.map((t) => t.stats.maxEle)),
+  }
+}
+writeFileSync('src/route/summary.json', JSON.stringify(summary, null, 1) + '\n')
+console.log(`\nsrc/route/summary.json: ${Object.keys(summary).length} albums`)

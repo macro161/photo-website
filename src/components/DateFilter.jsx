@@ -1,12 +1,15 @@
 /**
- * Minimal toolbar: a sort toggle and a collapsed date filter.
- *   Sort: Newest ↓            Dates ▾           (collapsed)
- *   Sort: Newest ↓            2026  ×   Dates ▾ (filter active)
+ * Minimal toolbar: a sort control and a collapsed date filter.
+ *   Newest first ↓            Dates ▾           (collapsed)
+ *   Newest first ↓            2026  ×   Dates ▾ (filter active)
  * The panel (From / To + year shortcuts + Clear) opens on demand. Year
  * shortcuts only list years that actually have something in the current view.
+ * Where the cards are hikes (`hikeMetrics` non-empty), the sort toggle becomes
+ * a menu: date, length, elevation gain and peak, each both ways.
  * value = { from: 'YYYY-MM-DD' | '', to: 'YYYY-MM-DD' | '' }
  */
 import { useState, useEffect, useRef } from 'react'
+import { HIKE_SORTS } from '../hikes.js'
 
 const fmt = (iso) => {
   if (!iso) return ''
@@ -25,10 +28,18 @@ function summary({ from, to }) {
   return `until ${fmt(to)}`
 }
 
-export default function DateFilter({ value, onChange, years, shown, total, hiddenUndated, sort, onSort }) {
+const DATE_SORTS = { label: 'Date', options: [{ id: 'newest', text: 'Newest' }, { id: 'oldest', text: 'Oldest' }] }
+const SORT_TEXT = {
+  newest: 'Newest first', oldest: 'Oldest first', 'km-desc': 'Longest first', 'km-asc': 'Shortest first',
+  'gain-desc': 'Most climbing first', 'gain-asc': 'Least climbing first', 'top-desc': 'Highest peak first', 'top-asc': 'Lowest peak first',
+}
+
+export default function DateFilter({ value, onChange, years, shown, total, hiddenUndated, sort, onSort, hikeMetrics = [] }) {
   const { from, to } = value
   const active = Boolean(from || to)
-  const [open, setOpen] = useState(false)
+  // Which panel is open: 'dates', 'sort' or none.
+  const [open, setOpen] = useState(null)
+  const sortGroups = hikeMetrics.length ? [DATE_SORTS, ...HIKE_SORTS.filter((g) => hikeMetrics.includes(g.metric))] : null
   const root = useRef(null)
   const set = (patch) => onChange({ ...value, ...patch })
   const clear = () => onChange({ from: '', to: '' })
@@ -36,8 +47,8 @@ export default function DateFilter({ value, onChange, years, shown, total, hidde
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
-    const onDown = (e) => root.current && !root.current.contains(e.target) && setOpen(false)
+    const onKey = (e) => e.key === 'Escape' && setOpen(null)
+    const onDown = (e) => root.current && !root.current.contains(e.target) && setOpen(null)
     document.addEventListener('keydown', onKey)
     document.addEventListener('pointerdown', onDown)
     return () => {
@@ -49,8 +60,20 @@ export default function DateFilter({ value, onChange, years, shown, total, hidde
   return (
     <div className="toolbar" ref={root}>
       <div className="tb-row">
-        {onSort && (
-          <button type="button" className="tb-btn" onClick={onSort} aria-label={`Sort by date, currently ${sort === 'oldest' ? 'oldest' : 'newest'} first. Click to reverse.`}>
+        {onSort && sortGroups && (
+          <button
+            type="button"
+            className={`tb-btn${open === 'sort' ? ' on' : ''}`}
+            aria-expanded={open === 'sort'}
+            aria-controls="sort-panel"
+            aria-label={`Sort, currently ${SORT_TEXT[sort].toLowerCase()}`}
+            onClick={() => setOpen((o) => (o === 'sort' ? null : 'sort'))}
+          >
+            {SORT_TEXT[sort]} <span aria-hidden="true" className="tb-caret">{open === 'sort' ? '▴' : '▾'}</span>
+          </button>
+        )}
+        {onSort && !sortGroups && (
+          <button type="button" className="tb-btn" onClick={() => onSort(sort === 'oldest' ? 'newest' : 'oldest')} aria-label={`Sort by date, currently ${sort === 'oldest' ? 'oldest' : 'newest'} first. Click to reverse.`}>
             {sort === 'oldest' ? 'Oldest first ↑' : 'Newest first ↓'}
           </button>
         )}
@@ -62,16 +85,42 @@ export default function DateFilter({ value, onChange, years, shown, total, hidde
         )}
         <button
           type="button"
-          className={`tb-btn${open ? ' on' : ''}`}
-          aria-expanded={open}
+          className={`tb-btn${open === 'dates' ? ' on' : ''}`}
+          aria-expanded={open === 'dates'}
           aria-controls="date-filter-panel"
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => setOpen((o) => (o === 'dates' ? null : 'dates'))}
         >
-          Dates <span aria-hidden="true" className="tb-caret">{open ? '▴' : '▾'}</span>
+          Dates <span aria-hidden="true" className="tb-caret">{open === 'dates' ? '▴' : '▾'}</span>
         </button>
       </div>
 
-      {open && (
+      {open === 'sort' && sortGroups && (
+        <div className="tb-panel sort-panel" id="sort-panel" role="group" aria-label="Sort">
+          {sortGroups.map((g) => (
+            <div key={g.label} className="sort-group" role="group" aria-label={`By ${g.label.toLowerCase()}`}>
+              <span className="sort-label">{g.label}</span>
+              <div className="df-presets">
+                {g.options.map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    className={sort === o.id ? 'on' : ''}
+                    aria-pressed={sort === o.id}
+                    onClick={() => {
+                      onSort(o.id)
+                      setOpen(null)
+                    }}
+                  >
+                    {o.text}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {open === 'dates' && (
         <div className="tb-panel" id="date-filter-panel" role="group" aria-label="Filter by date">
           <div className="df-fields">
             <label>

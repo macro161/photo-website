@@ -38,20 +38,6 @@ export function formatRange(entry) {
   return entry.approx && !wholeMonth ? `c. ${text}` : text
 }
 
-function hikes(entry) {
-  if (!entry || !entry.hike) return []
-  return Array.isArray(entry.hike) ? entry.hike : [entry.hike]
-}
-
-/** "13.7 km · +1,198 m", summed when an album covers several hikes. */
-export function formatHike(entry) {
-  const list = hikes(entry)
-  if (!list.length) return ''
-  const km = list.reduce((s, h) => s + (h.km || 0), 0)
-  const gain = list.reduce((s, h) => s + (h.gain || 0), 0)
-  return `${km.toFixed(1)} km · +${gain.toLocaleString('en-US')} m`
-}
-
 /** Does the entry's range overlap [from, to]? Open ends are unbounded. */
 export function inRange(entry, from, to) {
   if (!from && !to) return true
