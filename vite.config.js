@@ -80,7 +80,8 @@ function publicVersions() {
       const dir = id.slice(PREFIX.length + 1)
       if (!/^[a-z0-9-]+$/.test(dir)) throw new Error(`public-versions: bad directory ${dir}`)
       const map = hashDir(dir)
-      this.addWatchFile(join(root, 'public', dir))
+      // Watch each file, not the folder: the dev server resolves watched files like imports, and a folder doesn't resolve.
+      for (const f of Object.keys(map)) this.addWatchFile(join(root, 'public', f))
       return `const V = ${JSON.stringify(map)}\nexport const versioned = (url) => (V[url] ? url + '?v=' + V[url] : url)\nexport default V`
     },
   }
