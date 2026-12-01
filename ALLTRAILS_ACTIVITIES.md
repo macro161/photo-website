@@ -5,7 +5,7 @@ Purpose: cross-reference with film rolls in Drive (`PHOTO_CONTEXT.md`) and the s
 Only the activity title, date, type and the three stats are recorded; GPS tracks and AllTrails trail URLs were not captured yet.
 Dates are the recording dates AllTrails shows. Film may have been shot on a different day than it was scanned/uploaded.
 
-**Total: 43 activities (Jun 2025 → 14 Nov 2026).** Newest first.
+**Total: 44 activities (Jun 2025 → 29 Nov 2026).** Newest first, except #44 onwards: later hikes take the next number so existing numbers never change.
 
 | # | Date | Type | AllTrails title | km | Gain m | Time | Possible film/site match (unverified) |
 |---|---|---|---|---|---|---|---|
@@ -25,6 +25,7 @@ Dates are the recording dates AllTrails shows. Film may have been shot on a diff
 | 14 | 2026-08-01 | Hiking | Bourg-St-Pierre - Valsorey Hut - Pointe de Penne | 8.4 | 1,353 | 4h54 | same as #13 (also roll R1-07736 later frames) |
 | 15 | 2026-07-25 | Hiking | Schnapsbrunnenweg 1 (evening) | 11.3 | 394 | 3h22 | Drive `2026-09-23/Germany Black Forest Sasbachwalden...` (roll R1-07736) |
 | 16 | 2026-07-19 | Hiking | Üssers Barrhorn (short) | 5.5 | 43 | 1h13 | odd: same date as Brunet; likely not Barrhorn film |
+| 44 | 2026-11-29 | Hiking | La Dôle via Saint Cergue | 11.3 | 607 | 4h36 | none yet |
 | 17 | 2026-07-19 | Hiking | Alpine Passes Trail, Stage 31: Mauvoisin - Cabane de Brunet Hut (evening) | 4.4 | 45 | 2h17 | Drive `Cabane Brunet`, site `Swiss/Mauvoisin` |
 | 18 | 2026-07-19 | Hiking | Alpine Passes Trail, Stage 31: Mauvoisin - Cabane de Brunet Hut (afternoon) | 7.1 | 1,059 | 4h35 | same as #17 |
 | 19 | 2026-06-28 | Hiking | Miex - Mont Grammont | 13.7 | 1,198 | 5h55 | site `Swiss/Le Grammot` (Drive "2026 Les Grammot") |

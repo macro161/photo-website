@@ -51,5 +51,6 @@ Row numbers match `n` in `src/lab/activities.json`. Titles on AllTrails sometime
 | [x] | 41 | 2025-07-06 | Narcissus Trail: Cubly Trail - Azot Trail | 1.5 | [open](https://www.alltrails.com/explore/recording/activity-july-6-2025-bcfa8a7-2) |
 | [x] | 42 | 2025-06-23 | Boucle Chexbres - Epesses | 11.1 | [open](https://www.alltrails.com/explore/recording/activity-june-23-2025-05425f5-2) |
 | [x] | 43 | 2025-06-21 | Siviez - Lac de Cleuson | 7.5 | [open](https://www.alltrails.com/explore/recording/activity-june-21-2025-5658477-4) |
+| [x] | 44 | 2026-11-29 | La Dôle via Saint Cergue | 11.3 | [open](https://www.alltrails.com/explore/recording/afternoon-hike-at-la-dole-via-saint-cergue-3c0cedf) |
 
 `[x]` = already in `gpx/` and converted to `src/lab/tracks/<n>.json`.
