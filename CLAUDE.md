@@ -29,6 +29,10 @@ Catalogs and albums come from the bucket's folder structure. Run `npm run index`
   recording's highest point from `src/route/summary.json`, which `scripts/build-routes.mjs` rewrites on every run.
 - **Done:** GPX recordings are cleaned of GPS jumps (`scripts/clean-gpx.mjs`; originals in `gpx/original/`, details in `gpx/README.md`). Re-run it and `node scripts/build-routes.mjs --detail-only` after adding a recording.
 
+- **Done (2026-12-02): Swipes** (replaced Shuffle). `#/swipes[/<photo-id>]`: full-screen Reels-style feed of random photos from
+  all catalogs, no repeats until all are seen (`src/swipes/`, lazy). Touch uses native scroll snapping; wheel and ↑/↓ step in code.
+  `npm test` runs `node --test` (only `src/swipes/order.test.js` so far).
+
 - **Security headers (2026-11-22):** `public/_headers` has a strict CSP (scripts by hash, images only from the site and
   `img.matassavickis.com`). Any new outside origin must be added there; see README "Security and cache headers".
 

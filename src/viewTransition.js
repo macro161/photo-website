@@ -5,7 +5,7 @@
  * thumbnail in the "old" snapshot and the lightbox image in the "new" one (or
  * the reverse on close), so names never collide. Without API support, with
  * reduced motion, or when there is no source thumbnail on screen (deep links,
- * shuffle, a photo stepped to that is scrolled out of view) the update simply
+ * a photo stepped to that is scrolled out of view) the update simply
  * runs as before.
  */
 const NAME = 'photo'

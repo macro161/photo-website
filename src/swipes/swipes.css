@@ -1,0 +1,155 @@
+/* ---------- Swipes: full-screen random photo feed (src/swipes/Swipes.jsx) ---------- */
+.swipes {
+  position: fixed;
+  inset: 0;
+  z-index: 150; /* above the header and the lightbox */
+  background: #0b0b0b;
+  color: #fff;
+  animation: fadeIn 0.25s var(--ease);
+}
+
+.sw-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline: none;
+}
+.sw-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.sw-slide {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always; /* one photo per swipe or wheel flick */
+}
+
+/* The photo's own blurred copy fills whatever the photo leaves empty. */
+.sw-blur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(28px) brightness(0.7) saturate(1.1);
+  transform: scale(1.15); /* hide the blur's soft edges */
+  pointer-events: none;
+  user-select: none;
+}
+
+.sw-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.sw-caption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 2.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+.sw-desc,
+.sw-place {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+.sw-sub {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.sw-caption:hover .sw-place,
+.sw-caption:focus-visible .sw-place {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sw-close {
+  position: absolute;
+  top: calc(0.75rem + env(safe-area-inset-top));
+  left: 0.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.sw-close:hover {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.sw-status,
+.sw-hint {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.sw-status {
+  top: 50%;
+  opacity: 0.7;
+}
+.sw-hint {
+  bottom: calc(1.4rem + env(safe-area-inset-bottom));
+  left: auto;
+  right: 1.25rem;
+  transform: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  animation: sw-nudge 1.6s var(--ease) infinite;
+}
+.sw-hint-mouse {
+  display: none;
+}
+@media (pointer: fine) {
+  .sw-hint-touch {
+    display: none;
+  }
+  .sw-hint-mouse {
+    display: inline;
+  }
+}
+@keyframes sw-nudge {
+  0%, 100% { translate: 0 0; opacity: 0.9; }
+  50% { translate: 0 -6px; opacity: 0.6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipes,
+  .sw-hint {
+    animation: none;
+  }
+}

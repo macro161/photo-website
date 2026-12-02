@@ -22,7 +22,8 @@ photos from the whole site: swipe up for the next one, endless, no repeats.
   repeat at the seam).
 - Swiping **down** returns to the previous photo.
 - Blurred background on desktop too.
-- Wheel / trackpad move one photo at a time (`scroll-snap-stop: always`).
+- Wheel / trackpad move one photo at a time. Found while building: with mandatory snapping Chrome snaps a small wheel
+  movement straight back, so the wheel is stepped in code (one gesture = one photo); touch swiping stays native.
 - Small caption bottom-left: album (or catalog) and date; tapping it opens that album. An ✕ closes back to where
   the visitor came from (or the home page).
 - Each photo has a link: `#/swipes/<photo-id>`; the hash is replaced (not pushed) while swiping, so Back leaves

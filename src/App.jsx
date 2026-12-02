@@ -13,6 +13,7 @@ import { useAfterFirstScreen } from './loadGate.js'
 
 const SwissMap = lazy(() => import('./swissmap/SwissMap.jsx'))
 const HikeRoute = lazy(() => import('./route/HikeRoute.jsx'))
+const Swipes = lazy(() => import('./swipes/Swipes.jsx'))
 import albumLinks from './albumLinks.json'
 import DateFilter from './components/DateFilter.jsx'
 import { openPhoto, closePhoto } from './viewTransition.js'
@@ -45,6 +46,10 @@ function parseHash(hash) {
     return { view: 'about', catalog: null, album: null, photo: null }
   }
   const parts = path.split('/').filter(Boolean).map(decode)
+  if (parts[0] === 'swipes') {
+    // The photo on screen goes in `swipe`, not `photo`: it is not a lightbox photo of any page.
+    return { view: 'swipes', swipe: parts[1] || null, catalog: null, album: null, photo: null }
+  }
   if (parts[0] === 'lab') {
     return { view: 'lab', labSlug: parts[1] || null, labArg: parts[2] || null, catalog: null, album: null, photo: null }
   }
@@ -172,18 +177,12 @@ function useCatalogPhotos(slug) {
   return { photos, failed: Boolean(slug) && !photos && state.slug === slug && state.failed, retry }
 }
 
-/** Opens a random photo from the whole site: a catalog weighted by photo count, then one of its photos. */
-async function shuffle() {
-  const total = catalogIndex.reduce((n, c) => n + c.count, 0)
-  if (!total) return
-  let r = Math.random() * total
-  const cat = catalogIndex.find((c) => (r -= c.count) < 0) || catalogIndex[catalogIndex.length - 1]
-  try {
-    const list = await loadCatalogPhotos(cat.slug)
-    if (list.length) writeHash(photoPath(list[Math.floor(Math.random() * list.length)]), 'push')
-  } catch {
-    /* offline or rate-limited: the button simply does nothing */
-  }
+/** Swipes (#/swipes): the random photo feed. Opening it pushes one history entry, so Back leaves it. */
+const openSwipes = () => writeHash('/swipes', 'push')
+const swipeTo = (id) => writeHash(`/swipes/${id}`, 'replace')
+const closeSwipes = () => {
+  if (window.history.state?.lb) window.history.back()
+  else go('/')
 }
 
 function RollLine({ info }) {
@@ -415,7 +414,7 @@ export default function App() {
         </button>
         <nav className="nav">
           <button
-            className={view !== 'about' ? 'active' : ''}
+            className={view !== 'about' && view !== 'swipes' ? 'active' : ''}
             onClick={() => go('/')}
           >
             Gallery
@@ -426,8 +425,12 @@ export default function App() {
           >
             About
           </button>
-          <button onClick={shuffle} title="Open a random photo" aria-label="Open a random photo">
-            Shuffle
+          <button
+            className={view === 'swipes' ? 'active' : ''}
+            onClick={openSwipes}
+            title="Random photos, one after another"
+          >
+            Swipes
           </button>
         </nav>
       </header>
@@ -437,7 +440,7 @@ export default function App() {
           className="view"
           key={pageKey}
         >
-          {view === 'lab' ? (
+          {view === 'swipes' ? null : view === 'lab' ? (
             <Lab slug={route.labSlug} arg={route.labArg} />
           ) : view === 'notfound' ? (
             <NotFound
@@ -622,6 +625,20 @@ export default function App() {
       <footer className="site-footer">
         <span>{config.footer}</span>
       </footer>
+
+      {/* Outside <main>, like the lightbox, so it stacks above the header. */}
+      {view === 'swipes' && (
+        <Suspense fallback={null}>
+          <Swipes
+            startId={route.swipe}
+            catalogIndex={catalogIndex}
+            loadCatalogPhotos={loadCatalogPhotos}
+            onChangeId={swipeTo}
+            onClose={closeSwipes}
+            onOpenAlbum={go}
+          />
+        </Suspense>
+      )}
 
       {activeIndex >= 0 && (
         <Lightbox
