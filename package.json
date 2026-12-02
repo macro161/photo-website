@@ -8,7 +8,8 @@
     "index": "node scripts/index.mjs",
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "test": "node --test"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
