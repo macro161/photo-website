@@ -33,6 +33,10 @@ Catalogs and albums come from the bucket's folder structure. Run `npm run index`
   all catalogs, no repeats until all are seen (`src/swipes/`, lazy). Touch uses native scroll snapping; wheel and ↑/↓ step in code.
   `npm test` runs `node --test` (only `src/swipes/order.test.js` so far).
 
+- **Done (2026-12-03): Forex spinner** at `/forex-spinner/`, linked from nowhere (open by URL only). Static copy of the public
+  repo github.com/macro161/physical-forex-urgencies-spinner in `public/forex-spinner/`. Change it there, then copy `index.html`,
+  `style.css`, `app.js` and `fonts/` over. It needs no CSP change: no inline scripts, no outside origins.
+
 - **Security headers (2026-11-22):** `public/_headers` has a strict CSP (scripts by hash, images only from the site and
   `img.matassavickis.com`). Any new outside origin must be added there; see README "Security and cache headers".
 
