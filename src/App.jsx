@@ -14,6 +14,8 @@ import { useAfterFirstScreen } from './loadGate.js'
 const SwissMap = lazy(() => import('./swissmap/SwissMap.jsx'))
 const HikeRoute = lazy(() => import('./route/HikeRoute.jsx'))
 const Swipes = lazy(() => import('./swipes/Swipes.jsx'))
+const GlobeBackdrop = lazy(() => import('./globe/GlobeBackdrop.jsx'))
+const Places = lazy(() => import('./globe/Places.jsx'))
 import albumLinks from './albumLinks.json'
 import DateFilter from './components/DateFilter.jsx'
 import { openPhoto, closePhoto } from './viewTransition.js'
@@ -29,6 +31,7 @@ import { hikeFor, formatHike, hikeMetricsFor, effectiveSort, sortEntries, isHike
  *   #/c/swiss/p/<photo-id>      a photo, open in the lightbox
  *   #/c/swiss/le-chasseron/p/<photo-id>
  *   #/about                     about
+ *   #/places                    places I've been (a globe of the countries visited)
  * Opening a photo pushes one history entry (so Back closes the lightbox);
  * stepping between photos replaces it.
  */
@@ -44,6 +47,9 @@ function parseHash(hash) {
   const path = hash.replace(/^#\/?/, '').split('?')[0]
   if (path === 'about') {
     return { view: 'about', catalog: null, album: null, photo: null }
+  }
+  if (path === 'places') {
+    return { view: 'places', catalog: null, album: null, photo: null }
   }
   const parts = path.split('/').filter(Boolean).map(decode)
   if (parts[0] === 'swipes') {
@@ -290,6 +296,8 @@ export default function App() {
   // The map layer is decoration behind the album cards: its code and data load once the first screen's cover is on screen.
   const swissAfterFirstScreen = useAfterFirstScreen(swissMode === 'map')
   useEffect(() => { setSwissMode('albums') }, [route.catalog])
+  // The globe behind the home page is decoration too: it loads once the first screen's cover is on screen.
+  const homeAfterFirstScreen = useAfterFirstScreen()
   const catalog = useMemo(
     () => (catalogLite && catalogPhotos ? withPhotos(catalogLite, catalogPhotos) : catalogLite),
     [catalogLite, catalogPhotos]
@@ -414,10 +422,17 @@ export default function App() {
         </button>
         <nav className="nav">
           <button
-            className={view !== 'about' && view !== 'swipes' ? 'active' : ''}
+            className={view !== 'about' && view !== 'swipes' && view !== 'places' ? 'active' : ''}
             onClick={() => go('/')}
           >
             Gallery
+          </button>
+          <button
+            className={view === 'places' ? 'active' : ''}
+            onClick={() => go('/places')}
+            title="Places I've been"
+          >
+            Places
           </button>
           <button
             className={view === 'about' ? 'active' : ''}
@@ -460,6 +475,10 @@ export default function App() {
               onRetry={retry}
               onHome={() => go('/')}
             />
+          ) : view === 'places' ? (
+            <Suspense fallback={null}>
+              <Places catalogs={catalogs} onOpen={(slug) => go(`/c/${slug}`)} />
+            </Suspense>
           ) : view === 'about' ? (
             <section className="about">
               <p className="about-text">{config.about}</p>
@@ -601,7 +620,12 @@ export default function App() {
               )}
             </section>
           ) : (
-            <>
+            <div className="home-view">
+              {homeAfterFirstScreen && (
+                <Suspense fallback={null}>
+                  <GlobeBackdrop />
+                </Suspense>
+              )}
               <DateFilter
                 value={range}
                 onChange={changeRange}
@@ -617,7 +641,7 @@ export default function App() {
               ) : (
                 <p className="df-empty">No catalogs in this date range. Use the Dates menu to change or clear it.</p>
               )}
-            </>
+            </div>
           )}
         </div>
       </main>

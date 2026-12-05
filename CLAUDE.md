@@ -21,9 +21,12 @@ Catalogs and albums come from the bucket's folder structure. Run `npm run index`
   map with a pin per hike album (code in `src/swissmap/`, lazy; relief baked by `scripts/bake-swiss.mjs` into `public/swissmap/`; pins in
   `src/swissPlaces.json`, built by `scripts/build-swiss-places.mjs`). Albums that mix several places (Tour de l'Argentine + Lavaux, Rochers de
   Naye + Argentine, Black Forest + Valsorey, Random) have no pin until they are split; after a split run the places script again.
-- **TODO: world map on the main page** in the same grey style, with all the places visited (catalogs such as London, Spain, Lithuania,
-  Ukraine, Netherlands, Swiss). Needs a place coordinate per catalog (a small config file like `src/swissPlaces.json`), lazy-loaded so the
-  main bundle stays small. Open question: a flat world map or a globe.
+- **Done (2026-12-05): world globe + "Places I've been".** The home page has a faint grey globe behind the cards (Europe in the middle,
+  visited countries shaded with a dot each, turns a little with scroll). `#/places` ("Places" in the nav) is the same globe, interactive:
+  drag/zoom, hover a country, click one with a catalog to open it (first tap only selects on touch screens). Code in `src/globe/` (lazy);
+  `node scripts/bake-globe.mjs` bakes `public/globe/` (relief from AWS Terrain Tiles, borders from Natural Earth, with Crimea in Ukraine and
+  Western Sahara apart from Morocco). Countries and catalog links live in `src/worldPlaces.json`: to add one, add `"Italy": {}` (Natural
+  Earth name; `"catalog": "<slug>"` links it) and re-run the bake script.
 - **Done (2026-11-29): hike sorts.** On catalogs with hike albums (Swiss) the sort button is a menu: date, length, elevation gain,
   peak, each both ways (`src/hikes.js`). Length/gain are the AllTrails figures in `albumDates.json` (GPX fallback); the peak is the
   recording's highest point from `src/route/summary.json`, which `scripts/build-routes.mjs` rewrites on every run.

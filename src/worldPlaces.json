@@ -1,0 +1,72 @@
+{
+ "Switzerland": {
+  "catalog": "swiss",
+  "lat": 46.7191,
+  "lng": 7.464
+ },
+ "Spain": {
+  "catalog": "spain-2026",
+  "lat": 40.091,
+  "lng": -3.4647
+ },
+ "United Kingdom": {
+  "catalog": "london-2026",
+  "lat": 54.4027,
+  "lng": -2.1163
+ },
+ "Netherlands": {
+  "catalog": "netherlands-breda-2026",
+  "lat": 52.4222,
+  "lng": 5.6114
+ },
+ "Lithuania": {
+  "catalog": "lithuania",
+  "lat": 55.1037,
+  "lng": 24.0899
+ },
+ "Ukraine": {
+  "catalog": "ukraine",
+  "lat": 49.7247,
+  "lng": 32.1409
+ },
+ "Belgium": {
+  "lat": 50.7854,
+  "lng": 4.8004
+ },
+ "France": {
+  "lat": 46.6961,
+  "lng": 2.5523
+ },
+ "Germany": {
+  "lat": 50.9617,
+  "lng": 9.6783
+ },
+ "Greece": {
+  "lat": 39.4928,
+  "lng": 21.7257
+ },
+ "Poland": {
+  "lat": 51.9903,
+  "lng": 19.4905
+ },
+ "Latvia": {
+  "lat": 57.0669,
+  "lng": 25.4587
+ },
+ "Denmark": {
+  "lat": 55.967,
+  "lng": 9.0182
+ },
+ "Morocco": {
+  "lat": 31.6507,
+  "lng": -7.1873
+ },
+ "Estonia": {
+  "lat": 58.7249,
+  "lng": 25.8671
+ },
+ "Sweden": {
+  "lat": 65.8592,
+  "lng": 19.0171
+ }
+}

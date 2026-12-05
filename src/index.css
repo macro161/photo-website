@@ -195,6 +195,12 @@ main {
   animation: fadeIn 0.5s var(--ease) both;
 }
 
+/* The home page is a stacking context so the globe backdrop (fixed, z-index -1, src/globe/) sits behind its cards. */
+.home-view {
+  position: relative;
+  z-index: 1;
+}
+
 /* ---------- Catalog index (one card per folder in /photos) ---------- */
 .catalog-grid {
   display: grid;
@@ -519,7 +525,10 @@ main {
 }
 
 /* ---------- Footer ---------- */
+/* Above the map backdrops of the home and Swiss pages, which are drawn inside their page's stacking context. */
 .site-footer {
+  position: relative;
+  z-index: 2;
   max-width: var(--maxw);
   width: 100%;
   margin: 0 auto;

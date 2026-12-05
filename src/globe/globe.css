@@ -1,0 +1,90 @@
+/* World globe: the home page backdrop and the "Places I've been" page, in the white, hairline, grey-ink language of the Swiss map. */
+
+/* Backdrop: fixed behind the home page, as tall as the largest viewport so mobile toolbars don't make it jump. */
+.gl-bg { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; overflow: hidden; }
+.gl-bg .gl-canvas { opacity: 0; transition: opacity 1.4s ease; }
+.gl-bg.is-ready .gl-canvas, .gl-bg.is-ready .gl-overlay { opacity: 1; }
+.gl-bg .gl-overlay { opacity: 0; transition: opacity 1.4s ease 0.4s; }
+/* The globe's outline, shown while it loads (same size and place as the globe: see base() and center() in globe-gl.js). */
+.gl-bg-outline {
+  position: absolute; left: 50%; top: 56%; width: min(160vh, 196vw); width: min(160lvh, 196vw); aspect-ratio: 1;
+  translate: -50% -50%; border-radius: 50%; border: 1px solid var(--line); transition: opacity 1s ease;
+}
+.gl-bg.is-ready .gl-bg-outline { opacity: 0; }
+
+.gl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.gl-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+/* A pin: a dot at the place (filled where there are photos, a ring where there aren't), its name on the free side. */
+.gl-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; text-decoration: none; pointer-events: none; }
+.gl-pin i { position: absolute; left: 0; top: 0; width: 7px; height: 7px; translate: -50% -50%; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--fg); background: var(--bg); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.7); transition: scale 0.15s ease; }
+.gl-pin.has-photos i { background: var(--fg); }
+.gl-pin b { position: absolute; white-space: nowrap; font: 500 11px/1.15 var(--sans); color: var(--fg); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg); transition: opacity 0.2s ease; }
+.gl-pin[data-at="r"] b { left: 7px; top: 0; translate: 0 -50%; }
+.gl-pin[data-at="l"] b { right: 7px; top: 0; translate: 0 -50%; }
+.gl-pin[data-at="t"] b { bottom: 7px; left: 0; translate: -50% 0; }
+.gl-pin[data-at="b"] b { top: 7px; left: 0; translate: -50% 0; }
+.gl-pin[data-at="none"] b { visibility: hidden; left: 7px; top: 0; }
+
+/* In the backdrop the pins are quiet grey dots without names (names would run into the card captions above them). */
+.gl-bg .gl-pin i { width: 5px; height: 5px; border-width: 1px; border-color: var(--muted-strong); box-shadow: none; opacity: 0.8; }
+.gl-bg .gl-pin.has-photos i { background: var(--muted-strong); }
+.gl-bg .gl-pin b { display: none; }
+
+/* ----- the Places page ----- */
+.places-view { min-width: 0; }
+.pl-map-view { min-width: 0; margin: 1.6rem 0 2rem; }
+.pl-btn { padding: 0.45rem 1rem; font-size: 0.85rem; cursor: pointer; border: 1px solid var(--line); background: var(--bg); }
+.pl-btn:hover { border-color: var(--muted); }
+.pl-reset { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 1; padding: 0.35rem 0.8rem; font-size: 0.78rem; }
+.pl-grid { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(240px, 1fr); gap: clamp(1rem, 2vw, 2rem); align-items: start; }
+.pl-map-wrap { position: relative; border: 1px solid var(--line); background: var(--bg); min-width: 0; }
+.pl-slot { position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: 78vh; min-height: 300px; overflow: hidden; background: var(--bg); }
+.pl-slot .gl-canvas { cursor: grab; opacity: 0; transition: opacity 0.9s ease; }
+.pl-slot .gl-canvas.is-on { opacity: 1; }
+.pl-slot .gl-canvas:active { cursor: grabbing; }
+.pl-loading { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; text-align: center; font-size: 0.8rem; color: var(--muted-strong); letter-spacing: 0.04em; }
+.pl-attrib { margin: 0; padding: 0.45rem 0.8rem; font-size: 0.68rem; color: var(--muted-strong); border-top: 1px solid var(--line); }
+.pl-slot .gl-pin { pointer-events: auto; cursor: pointer; }
+.pl-slot .gl-pin:not([href]) { cursor: default; }
+.pl-slot .gl-pin.is-on i { scale: 1.5; }
+.pl-slot .gl-pin.is-on b { font-weight: 700; }
+.pl-slot .gl-pin:focus-visible { outline: none; }
+.pl-slot .gl-pin:focus-visible b { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.pl-side { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pl-hint { margin: 0; color: var(--muted-strong); font-size: 0.85rem; min-height: 5.5rem; display: flex; align-items: center; }
+.pl-info { display: flex; flex-direction: column; gap: 0.25rem; border: 1px solid var(--line); padding: 0.7rem; background: var(--bg); min-height: 5.5rem; text-decoration: none; }
+.pl-info.is-plain { justify-content: center; }
+.pl-info-img { display: block; aspect-ratio: 3 / 2; overflow: hidden; margin-bottom: 0.4rem; }
+.pl-info-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pl-info b { font-family: var(--serif); font-weight: 400; font-size: 1.2rem; }
+.pl-info span { font-size: 0.85rem; color: var(--muted-strong); }
+.pl-info i { font: normal 400 0.72rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted-strong); margin-top: 0.2rem; }
+.pl-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.pl-list a, .pl-list button { display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.4rem 0.2rem; border: 0; border-bottom: 1px solid var(--line); font: inherit; font-size: 0.9rem; text-align: left; text-decoration: none; color: var(--fg); background: none; cursor: pointer; }
+.pl-list .is-on, .pl-list a:hover, .pl-list button:hover { background: var(--line); }
+.pl-list span { display: inline-flex; align-items: center; gap: 0.55rem; }
+.pl-list small { color: var(--muted-strong); white-space: nowrap; font-size: 0.78rem; }
+.pl-list button small { color: var(--muted); }
+.pl-dot { width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--fg); flex: none; }
+.pl-dot.is-full { background: var(--fg); }
+.pl-note { margin: 0; font-size: 0.72rem; color: var(--muted-strong); }
+.pl-btn:focus-visible, .pl-list a:focus-visible, .pl-list button:focus-visible, .pl-info:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* Touch screens: the tapped country sits over the bottom of the globe, where the finger is. */
+.pl-float { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.5rem; z-index: 2; }
+.pl-info.is-compact { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.8rem; min-height: 0; padding: 0.5rem; box-shadow: 0 2px 12px rgb(0 0 0 / 0.12); }
+.pl-info.is-compact .pl-info-img { width: 64px; margin: 0; flex: none; }
+.pl-info.is-compact b { font-size: 1.05rem; flex: 1 1 8rem; }
+.pl-info.is-compact span { flex: 1 1 100%; font-size: 0.78rem; }
+.pl-info.is-compact .pl-info-img ~ span { margin-left: calc(64px + 0.8rem); margin-top: -1.2rem; }
+.pl-info.is-compact i { display: none; }
+
+@media (max-width: 760px) {
+  .pl-grid { grid-template-columns: minmax(0, 1fr); }
+  .pl-slot { aspect-ratio: 1 / 1; max-height: 70vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-bg .gl-canvas, .gl-bg .gl-overlay, .gl-bg-outline, .pl-slot .gl-canvas, .gl-pin i, .gl-pin b { transition: none; }
+}

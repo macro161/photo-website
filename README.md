@@ -117,6 +117,20 @@ that has a verified place, linking to the album. Pins live in [`src/swissPlaces.
 `node scripts/build-swiss-places.mjs` (hike albums at their track start; other albums listed by hand in that script). All of it loads only
 on that page; without WebGL (or on low-power devices) a flat outline map is used.
 
+## World globe and Places page
+
+The home page has a faint grey globe behind the catalog cards, and **Places** in the menu (`#/places`, "Places I've been") shows the same
+globe in front: every country visited is shaded and pinned, and a country with a photo catalog opens it when clicked (on touch screens the
+first tap shows it, the second opens it). Drag to turn, wheel or pinch to zoom.
+
+The countries are listed in [`src/worldPlaces.json`](src/worldPlaces.json), keyed by their Natural Earth name; `"catalog"` holds the slug
+of the catalog to open. To add a country, add it (`"Italy": {}`) and run `node scripts/bake-globe.mjs`: it fills in the pin position and
+re-bakes `public/globe/earth.webp` (the shaded relief, ~240 KB, from AWS Terrain Tiles, with coastlines, borders and lakes from Natural
+Earth, public domain) and `public/globe/countries.bin` (which country is where, for clicks). Downloads are cached in
+`~/.cache/photo-website-terrain`. Natural Earth's default shapes put Crimea in Russia and Western Sahara in Morocco; the script redraws both
+as the UN recognises them. Code in `src/globe/`, loaded only on those two pages; the home page globe waits until the first screen has
+loaded and is skipped without WebGL2, on weak devices and with Save-Data.
+
 ## Security and cache headers
 
 [`public/_headers`](public/_headers) sets the Cloudflare Pages response headers: HSTS, a Content-Security-Policy, nosniff, no framing,
@@ -125,5 +139,5 @@ a referrer policy and a permissions policy. The CSP allows scripts only from the
 sha256 (`cspHashes` in `vite.config.js`), so editing those scripts needs no manual step. **Loading anything from a new outside origin**
 (another image host, an analytics script, map tiles) **needs that origin added to the CSP**, or the browser blocks it.
 
-Terrain and relief files under `public/route/` and `public/swissmap/` are requested as `?v=<content hash>` (`virtual:public-versions/<dir>`
+Terrain and relief files under `public/route/`, `public/swissmap/` and `public/globe/` are requested as `?v=<content hash>` (`virtual:public-versions/<dir>`
 in `vite.config.js`), so they are cached for a year and a re-baked file gets a new URL on the next deploy.
