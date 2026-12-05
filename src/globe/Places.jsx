@@ -15,28 +15,50 @@ import './globe.css'
 const touchOnly = () => window.matchMedia?.('(hover: none) and (pointer: coarse)').matches
 const idOf = (name) => meta.countries.indexOf(name) + 1
 
-function Info({ name, catalog, compact }) {
-  if (!name) return compact ? null : <p className="pl-hint">Hover or tap a country. The ones with a filled dot have photos.</p>
+/** The tapped country, over the bottom of the globe on touch screens. */
+function FloatInfo({ name, catalog }) {
   if (!catalog) {
     return (
-      <div className={`pl-info is-plain${compact ? ' is-compact' : ''}`}>
+      <div className="pl-info is-compact">
         <b>{name}</b>
         <span>Been there. No photos on the site yet.</span>
       </div>
     )
   }
   return (
-    <a className={`pl-info${compact ? ' is-compact' : ''}`} href={`#/c/${catalog.slug}`}>
+    <a className="pl-info is-compact" href={`#/c/${catalog.slug}`}>
       {catalog.cover && (
         <span className="pl-info-img" style={catalog.cover.c ? { backgroundColor: catalog.cover.c } : undefined}>
-          <Picture photo={catalog.cover} sizes="260px" alt="" loading="lazy" decoding="async" width={catalog.cover.width} height={catalog.cover.height} className="loaded" />
+          <Picture photo={catalog.cover} sizes="64px" alt="" loading="lazy" decoding="async" width={catalog.cover.width} height={catalog.cover.height} className="loaded" />
         </span>
       )}
       <b>{name}</b>
       <span>{catalog.name} · {catalog.label}</span>
-      <i>Open catalog →</i>
     </a>
   )
+}
+
+/**
+ * The panel beside the globe. It has the same shape and height whatever it shows (a 3:2 frame and three one-line rows), so the
+ * list under it never moves: a panel that grew under the pointer would move the hovered row away and flicker.
+ */
+function Info({ name, catalog, total, withPhotos }) {
+  const cover = catalog?.cover
+  const body = (
+    <>
+      <span className={`pl-info-img${cover ? '' : ' is-empty'}`} style={cover?.c ? { backgroundColor: cover.c } : undefined}>
+        {cover ? (
+          <Picture photo={cover} sizes="360px" alt="" loading="lazy" decoding="async" width={cover.width} height={cover.height} className="loaded" />
+        ) : (
+          <em>{name ? 'No photos here yet' : 'Hover a country on the globe or in the list'}</em>
+        )}
+      </span>
+      <b>{name || `${total} countries`}</b>
+      <span>{catalog ? `${catalog.name} · ${catalog.label}` : name ? 'Been there' : `${withPhotos} with photos: the filled dots`}</span>
+      <i>{catalog ? 'Open catalog →' : '\u00a0'}</i>
+    </>
+  )
+  return catalog ? <a className="pl-info" href={`#/c/${catalog.slug}`}>{body}</a> : <div className="pl-info">{body}</div>
 }
 
 /**
@@ -50,6 +72,9 @@ export default function Places({ catalogs, onOpen }) {
   const withPhotos = names.filter((n) => catalogOf(n)).length
   const touch = useMemo(touchOnly, [])
   const [active, setActive] = useState(null)
+  // The panel keeps the last country pointed at, so moving between rows or off the list doesn't flash it back to the hint.
+  const [shown, setShown] = useState(null)
+  useEffect(() => { if (active) setShown(active) }, [active])
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const canvasRef = useRef(null)
@@ -148,12 +173,12 @@ export default function Places({ catalogs, onOpen }) {
                 })}
               </div>
               {ready && <button className="pl-btn pl-reset" onClick={() => engineRef.current?.resetView()}>Reset view</button>}
-              {touch && active && <div className="pl-float"><Info compact name={active} catalog={catalogOf(active)} /></div>}
+              {touch && active && <div className="pl-float"><FloatInfo name={active} catalog={catalogOf(active)} /></div>}
             </div>
             <p className="pl-attrib">Relief: AWS Terrain Tiles (SRTM, GMTED2010, ETOPO1) · coastlines, borders and lakes: Natural Earth · grid every 15°</p>
           </div>
           <div className="pl-side">
-            {!touch && <Info name={active} catalog={catalogOf(active)} />}
+            {!touch && <Info name={shown} catalog={catalogOf(shown)} total={names.length} withPhotos={withPhotos} />}
             <ul className="pl-list">
               {names.map((name) => {
                 const cat = catalogOf(name)
